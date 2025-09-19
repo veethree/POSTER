@@ -1,5 +1,6 @@
 -- POSTER: A library for applying post processing effects via shaders to your löve game.
 -- Version: v0.3
+-- Modified by source kitty (0.3a)
 
 -- MIT License
 -- 
@@ -22,7 +23,6 @@
 -- LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
 -- OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
 -- SOFTWARE.
-
 
 local print_status = true -- This is for debugging, If true, POSTER will print out what its doing
 
@@ -318,6 +318,21 @@ function poster:draw(...)
 
     -- Drawing the final shader
     lg.draw(final or self.main)
+end
+
+function poster:resize() --Resizing the canvas for a new resolution
+    local w = love.graphics.getWidth()
+    local h = love.graphics.getHeight()
+    self.width = w
+    self.height = h
+    self.main = lg.newCanvas(w, h)
+    self.a = lg.newCanvas(w, h)
+    self.b = lg.newCanvas(w, h)
+    local imageSize = {lg.getWidth(), lg.getHeight()}
+    for _,shader in pairs(poster.shaders_with_imageSize) do
+        poster.loaded_shaders[shader]:send("imageSize", imageSize)
+    end
+    poster:sendImageSize()
 end
 
 return poster
